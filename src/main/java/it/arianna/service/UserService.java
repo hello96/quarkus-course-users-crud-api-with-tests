@@ -33,7 +33,18 @@ public class UserService {
         return userMapper.toDTOs(userRepository.listAll());
     }
 
-    // @CacheResult(cacheName = "user-cache")
+    @CacheResult(cacheName = "user-cache")
+    public UserDTO get(Long id) {
+        try {
+            LOG.info("Esecuzione di get(): " + id.toString());
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        return userMapper.toDTO(userRepository.findByIdOptional(id).orElseThrow(NotFoundException::new));
+    }
+
     // public UserDTO get(Long id) {
     // try {
     // LOG.info("Esecuzione di get(): " + id.toString());
@@ -45,17 +56,6 @@ public class UserService {
     // return
     // userMapper.toDTO(userRepository.findByIdOptional(id).orElseThrow(NotFoundException::new));
     // }
-
-    public UserDTO get(Long id) {
-        try {
-            LOG.info("Esecuzione di get(): " + id.toString());
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-        return userMapper.toDTO(userRepository.findByIdOptional(id).orElseThrow(NotFoundException::new));
-    }
 
     public List<UserDTO> search(String name, int page, int size) {
         PanacheQuery<User> query = userRepository.findByName(name).page(Page.of(page, size));
@@ -70,7 +70,7 @@ public class UserService {
         });
 
         User user = userMapper.fromCreateDTO(userCreateDTO);
-        userRepository.persist(user);
+        userRepository.persistAndFlush(user);
 
         return userMapper.toDTO(user);
     }
@@ -92,7 +92,7 @@ public class UserService {
         return userMapper.toDTO(existingUser);
     }
 
-    // @CacheInvalidate(cacheName = "user-cache")
+    @CacheInvalidate(cacheName = "user-cache")
     @Transactional
     public void delete(Long id) {
         if (!userRepository.deleteById(id)) {

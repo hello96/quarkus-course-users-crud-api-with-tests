@@ -1,7 +1,6 @@
 package it.arianna.integrationmocking;
 
 import static io.restassured.RestAssured.given;
-import static io.restassured.RestAssured.when;
 
 import org.junit.jupiter.api.Test;
 
