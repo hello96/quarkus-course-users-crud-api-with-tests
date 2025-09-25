@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
+import io.smallrye.mutiny.Uni;
 import it.arianna.dto.UserDTO;
 import it.arianna.service.UserService;
 
@@ -22,7 +23,7 @@ public class UserResourceMockTest {
         UserDTO dto = new UserDTO();
         dto.name = "Mario";
 
-        when(service.get(1L)).thenReturn(dto);
+        when(service.get(1L)).thenReturn(Uni.createFrom().item(dto));
 
         given().when().get("/user/1").then().statusCode(200).body("name", is("Mario"));
     }

@@ -1,8 +1,8 @@
 package it.arianna.resource;
 
-import java.net.URI;
 import java.util.List;
 
+import io.smallrye.mutiny.Uni;
 import it.arianna.dto.UserCreateDTO;
 import it.arianna.dto.UserDTO;
 import it.arianna.dto.UserUpdateDTO;
@@ -19,6 +19,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 @Path("/user")
@@ -28,42 +29,39 @@ public class UserResource {
 
     @GET
     @Path("/{id}")
-    public UserDTO get(@PathParam("id") Long id) {
+    public Uni<UserDTO> get(@PathParam("id") Long id) {
         return userService.get(id);
     }
 
     @GET
-    public List<UserDTO> list() {
+    public Uni<List<UserDTO>> list() {
         return userService.list();
     }
 
     @GET
     @Path("/search")
-    public List<UserDTO> search(@QueryParam("name") String name, @DefaultValue("0") @QueryParam("page") int page,
+    public Uni<List<UserDTO>> search(@QueryParam("name") String name, @DefaultValue("0") @QueryParam("page") int page,
             @DefaultValue("10") @QueryParam("size") int size) {
         return userService.search(name, page, size);
     }
 
     @PUT
     @Path("/{id}")
-    public UserDTO update(@PathParam("id") Long id, @Valid UserUpdateDTO userUpdateDTO) {
+    public Uni<UserDTO> update(@PathParam("id") Long id, @Valid UserUpdateDTO userUpdateDTO) {
         return userService.update(userUpdateDTO, id);
     }
 
     @DELETE
     @Path("/{id}")
-    public Response delete(@PathParam("id") Long id) {
-        userService.delete(id);
-
-        return Response.noContent().build();
+    public Uni<Response> delete(@PathParam("id") Long id) {
+        return userService.delete(id).map(dto -> Response.noContent().build());
     }
 
     @POST
-    public Response create(@Valid UserCreateDTO userCreateDTO, @Context UriInfo uriInfo) {
-        UserDTO created = userService.create(userCreateDTO);
-
-        URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(created.id)).build();
-
-        return Response.created(location).entity(created).build();
+    public Uni<Response> create(@Valid UserCreateDTO userCreateDTO, @Context UriInfo uriInfo) {
+        return userService.create(userCreateDTO).map(dto -> {
+            UriBuilder builder = uriInfo.getAbsolutePathBuilder().path(String.valueOf(dto.id));
+            return Response.created(builder.build()).entity(dto).build();
+        });
     }
 }

@@ -1,9 +1,8 @@
 package it.arianna.repository;
 
-import java.util.Optional;
-
-import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.quarkus.hibernate.reactive.panache.PanacheQuery;
+import io.quarkus.hibernate.reactive.panache.PanacheRepository;
+import io.smallrye.mutiny.Uni;
 import it.arianna.entity.User;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -17,7 +16,7 @@ public class UserRepository implements PanacheRepository<User> {
         return findAll();
     }
 
-    public Optional<User> findByEmail(String email) {
-        return find("email", email).firstResultOptional();
+    public Uni<User> findByEmail(String email) {
+        return find("email", email).firstResult();
     }
 }
